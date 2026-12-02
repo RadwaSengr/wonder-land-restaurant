@@ -8,6 +8,7 @@
 
     const AUTH_SESSION_KEY = 'WL_ADMIN_AUTHENTICATED';
     const VALID_PIN = 'admin123';
+    const esc = WonderLandApp.escapeHtml;
 
     // DOM Elements
     const loginGate = document.getElementById('loginGate');
@@ -134,13 +135,13 @@
             <tr>
                 <td><strong>#${o.id}</strong></td>
                 <td>
-                    <div style="font-weight:600;">${o.customerName}</div>
-                    <div style="font-size:11.5px; color:#64748b;">${o.phone}</div>
+                    <div style="font-weight:600;">${esc(o.customerName)}</div>
+                    <div style="font-size:11.5px; color:#64748b;">${esc(o.phone)}</div>
                 </td>
                 <td>${o.items.reduce((s, i) => s + i.quantity, 0)} items</td>
                 <td><strong style="color:#0f172a;">$${o.total.toFixed(2)}</strong></td>
-                <td><span style="font-size:12px; color:#475569;">${o.paymentMethod}</span></td>
-                <td><span class="status-pill status-${o.status.toLowerCase().replace(/\\s+/g, '-')}">${o.status}</span></td>
+                <td><span style="font-size:12px; color:#475569;">${esc(o.paymentMethod)}</span></td>
+                <td><span class="status-pill status-${o.status.toLowerCase().replace(/\s+/g, '-')}">${o.status}</span></td>
                 <td>
                     <select class="status-select-inline" onchange="handleOrderStatusChange('${o.id}', this.value)">
                         <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
@@ -173,24 +174,24 @@
 
         tbody.innerHTML = filtered.map(o => {
             const timeStr = new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
-            const itemsBrief = o.items.map(it => `${it.quantity}x ${it.title}`).join(', ');
+            const itemsBrief = o.items.map(it => `${it.quantity}x ${esc(it.title)}`).join(', ');
 
             return `
                 <tr>
                     <td><strong style="color:#0369a1;">#${o.id}</strong></td>
                     <td style="font-size:12px; color:#64748b;">${timeStr}</td>
                     <td>
-                        <div style="font-weight:600;">${o.customerName}</div>
-                        <div style="font-size:11.5px; color:#64748b;">${o.phone}</div>
+                        <div style="font-weight:600;">${esc(o.customerName)}</div>
+                        <div style="font-size:11.5px; color:#64748b;">${esc(o.phone)}</div>
                     </td>
                     <td style="max-width: 200px; font-size:12px; color:#475569;">
-                        ${o.address}
-                        ${o.notes ? `<div style="font-style:italic; color:#b45309;">Note: ${o.notes}</div>` : ''}
+                        ${esc(o.address)}
+                        ${o.notes ? `<div style="font-style:italic; color:#b45309;">Note: ${esc(o.notes)}</div>` : ''}
                     </td>
                     <td style="max-width: 220px; font-size:12px; color:#334155;">${itemsBrief}</td>
                     <td>
                         <div><strong style="color:#15803d;">$${o.total.toFixed(2)}</strong></div>
-                        <div style="font-size:11px; color:#64748b;">${o.paymentMethod}</div>
+                        <div style="font-size:11px; color:#64748b;">${esc(o.paymentMethod)}</div>
                     </td>
                     <td>
                         <select class="status-select-inline" onchange="handleOrderStatusChange('${o.id}', this.value)">
@@ -226,7 +227,7 @@
         const body = document.getElementById('adminReceiptBody');
         const itemsRows = order.items.map(it => `
             <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e2e8f0; font-size:13px;">
-                <span>${it.quantity}x ${it.title}</span>
+                <span>${it.quantity}x ${esc(it.title)}</span>
                 <span>$${it.lineTotal.toFixed(2)}</span>
             </div>
         `).join('');
@@ -240,11 +241,11 @@
             </div>
 
             <div style="background:#f8fafc; padding:12px; border-radius:8px; margin-bottom:16px; font-size:12.5px;">
-                <div><strong>Customer:</strong> ${order.customerName}</div>
-                <div><strong>Phone:</strong> ${order.phone}</div>
-                <div><strong>Address:</strong> ${order.address}</div>
-                <div><strong>Payment:</strong> ${order.paymentMethod}</div>
-                <div><strong>Status:</strong> <span class="status-pill status-${order.status.toLowerCase().replace(/\\s+/g, '-')}">${order.status}</span></div>
+                <div><strong>Customer:</strong> ${esc(order.customerName)}</div>
+                <div><strong>Phone:</strong> ${esc(order.phone)}</div>
+                <div><strong>Address:</strong> ${esc(order.address)}</div>
+                <div><strong>Payment:</strong> ${esc(order.paymentMethod)}</div>
+                <div><strong>Status:</strong> <span class="status-pill status-${order.status.toLowerCase().replace(/\s+/g, '-')}">${order.status}</span></div>
             </div>
 
             <div style="margin-bottom:16px;">
@@ -297,9 +298,9 @@
             return [
                 order.id,
                 order.createdAt ? new Date(order.createdAt).toLocaleString() : '',
-                `"${(order.customer?.name || '').replace(/"/g, '""')}"`,
-                `"${(order.customer?.phone || '').replace(/"/g, '""')}"`,
-                `"${(order.customer?.address || '').replace(/"/g, '""')}"`,
+                `"${(order.customerName || order.customer?.name || '').replace(/"/g, '""')}"`,
+                `"${(order.phone || order.customer?.phone || '').replace(/"/g, '""')}"`,
+                `"${(order.address || order.customer?.address || '').replace(/"/g, '""')}"`,
                 `"${itemsStr.replace(/"/g, '""')}"`,
                 order.paymentMethod || 'Cash on Delivery',
                 (order.subtotal || 0).toFixed(2),
@@ -336,14 +337,14 @@
 
         tbody.innerHTML = db.menu.map(item => `
             <tr>
-                <td><img src="${item.image}" alt="${item.title}" class="dish-thumb"></td>
+                <td><img src="${esc(item.image)}" alt="${esc(item.title)}" class="dish-thumb"></td>
                 <td>
-                    <div style="font-weight:700; color:#0f172a;">${item.title}</div>
+                    <div style="font-weight:700; color:#0f172a;">${esc(item.title)}</div>
                     <div style="font-size:11px; color:#d97706;"><i class="fa-solid fa-star"></i> ${item.rating || 4.8} / 5.0</div>
                 </td>
-                <td><span style="text-transform:uppercase; font-size:11.5px; font-weight:600; background:#f1f5f9; padding:3px 8px; border-radius:4px; color:#475569;">${item.category}</span></td>
+                <td><span style="text-transform:uppercase; font-size:11.5px; font-weight:600; background:#f1f5f9; padding:3px 8px; border-radius:4px; color:#475569;">${esc(item.category)}</span></td>
                 <td><strong style="color:#0f172a;">$${item.price.toFixed(2)}</strong></td>
-                <td style="max-width:240px; font-size:12px; color:#64748b;">${item.description}</td>
+                <td style="max-width:240px; font-size:12px; color:#64748b;">${esc(item.description)}</td>
                 <td>
                     <button type="button" class="btn-admin ${item.isAvailable ? 'btn-admin-secondary' : 'btn-admin-danger'}" style="font-size:11px; padding:4px 10px;" onclick="toggleDishAvailability('${item.id}')">
                         <i class="fa-solid ${item.isAvailable ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${item.isAvailable ? 'Available' : 'Sold Out'}
@@ -480,16 +481,16 @@
         tbody.innerHTML = db.reservations.map(r => `
             <tr>
                 <td><strong style="color:#7c3aed;">#${r.id}</strong></td>
-                <td><strong>${r.guestName}</strong></td>
-                <td style="font-size:12px; color:#64748b;">${r.phone}</td>
+                <td><strong>${esc(r.guestName)}</strong></td>
+                <td style="font-size:12px; color:#64748b;">${esc(r.phone)}</td>
                 <td>
-                    <div><strong>${r.date}</strong></div>
-                    <div style="font-size:11.5px; color:#64748b;">${r.timeSlot}</div>
+                    <div><strong>${esc(r.date)}</strong></div>
+                    <div style="font-size:11.5px; color:#64748b;">${esc(r.timeSlot)}</div>
                 </td>
                 <td><i class="fa-solid fa-users"></i> ${r.guests} guests</td>
-                <td><span style="font-size:12px; font-weight:600; color:#0f172a;">${r.seatingZone}</span></td>
-                <td style="font-size:12px; color:#475569; max-width:180px;">${r.specialRequests || 'None'}</td>
-                <td><span class="status-pill status-${r.status.toLowerCase().replace(/\\s+/g, '-')}">${r.status}</span></td>
+                <td><span style="font-size:12px; font-weight:600; color:#0f172a;">${esc(r.seatingZone)}</span></td>
+                <td style="font-size:12px; color:#475569; max-width:180px;">${esc(r.specialRequests || 'None')}</td>
+                <td><span class="status-pill status-${r.status.toLowerCase().replace(/\s+/g, '-')}">${r.status}</span></td>
                 <td>
                     <div style="display:flex; gap:6px;">
                         <button type="button" class="btn-admin btn-admin-primary" style="padding:4px 8px; font-size:11px;" onclick="updateReservationStatus('${r.id}', 'Seated')" title="Guest Arrived">

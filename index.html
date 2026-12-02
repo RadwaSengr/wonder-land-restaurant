@@ -612,20 +612,9 @@
                 });
             }
 
-            if (modalReserveForm) {
-                modalReserveForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    modalFeedback.style.display = 'block';
-                    modalFeedback.className = 'form-feedback success';
-                    modalFeedback.innerHTML = '<i class="fa-solid fa-circle-check"></i> Reservation confirmed! A confirmation SMS and email have been dispatched.';
-                    modalReserveForm.reset();
-
-                    setTimeout(() => {
-                        modalFeedback.style.display = 'none';
-                        hideReserveModal();
-                    }, 3000);
-                });
-            }
+            // Reservation form submission is handled in app.js (WonderLandApp.bookTable),
+            // which saves the booking and then closes this modal.
+            window.hideReserveModal = hideReserveModal;
 
             // Gallery Lightbox Modal
             const lightbox = document.getElementById('lightboxModal');
