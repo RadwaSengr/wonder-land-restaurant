@@ -101,13 +101,38 @@
     });
 
     // Dashboard Data Refresh
+    // Show a visible error banner so a render failure is never a silent blank page
+    function showRenderError(section, err) {
+        const host = document.querySelector('.admin-content-body');
+        if (!host) return;
+        let banner = document.getElementById('renderErrorBanner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'renderErrorBanner';
+            banner.style.cssText = 'background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13px;';
+            host.insertBefore(banner, host.firstChild);
+        }
+        banner.textContent = 'Could not display "' + section + '": ' + (err && err.message ? err.message : err) +
+            ' - try a hard refresh (Ctrl+Shift+R).';
+    }
+
+    // Each section renders on its own, so one failure cannot blank the others
+    function safeRender(section, fn) {
+        try {
+            fn();
+        } catch (err) {
+            console.error('[Staff Portal] ' + section + ' failed to render:', err);
+            showRenderError(section, err);
+        }
+    }
+
     function refreshDashboard() {
         const db = WonderLandApp.getDB();
-        renderKPIs(db);
-        renderOverviewRecentOrders(db);
-        renderAllOrders(db);
-        renderMenuCatalog(db);
-        renderReservations(db);
+        safeRender('KPIs', () => renderKPIs(db));
+        safeRender('Recent orders', () => renderOverviewRecentOrders(db));
+        safeRender('Live orders', () => renderAllOrders(db));
+        safeRender('Menu catalog', () => renderMenuCatalog(db));
+        safeRender('Reservations', () => renderReservations(db));
     }
 
     // 1. Render KPIs
