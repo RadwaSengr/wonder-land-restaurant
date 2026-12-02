@@ -8,7 +8,16 @@
 
     const AUTH_SESSION_KEY = 'WL_ADMIN_AUTHENTICATED';
     const VALID_PIN = 'admin123';
-    const esc = WonderLandApp.escapeHtml;
+    // Use app.js's escaper, with a local fallback so the portal still renders
+    // if a browser serves a stale cached app.js
+    const esc = (window.WonderLandApp && window.WonderLandApp.escapeHtml) || function (value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
 
     // DOM Elements
     const loginGate = document.getElementById('loginGate');
