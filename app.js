@@ -323,8 +323,19 @@
         renderCartDrawer();
     }
 
+    // Escape user-supplied text before it goes into innerHTML
+    function esc(value) {
+        return String(value === null || value === undefined ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Expose Global App API
     window.WonderLandApp = {
+        escapeHtml: esc,
         getDB: () => DB.load(),
         saveDB: (data) => DB.save(data),
         resetDB: () => DB.reset(),
@@ -526,9 +537,9 @@
             subtotal += line;
             html += `
                 <div class="cart-item-row" data-id="${item.id}">
-                    <img src="${item.image}" alt="${item.title}" class="cart-item-thumb">
+                    <img src="${esc(item.image)}" alt="${esc(item.title)}" class="cart-item-thumb">
                     <div class="cart-item-info">
-                        <h4>${item.title}</h4>
+                        <h4>${esc(item.title)}</h4>
                         <div class="cart-item-price">$${item.price.toFixed(2)} each</div>
                         <div class="cart-item-controls">
                             <button type="button" class="btn-qty" onclick="WonderLandApp.updateCartQuantity('${item.id}', -1)">-</button>
@@ -575,7 +586,7 @@
             container.innerHTML = `
                 <div class="no-menu-results">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <p>No culinary dishes found matching "<strong>${searchQuery}</strong>".</p>
+                    <p>No culinary dishes found matching "<strong>${esc(searchQuery)}</strong>".</p>
                     <button class="btn btn-secondary" onclick="document.getElementById('menuSearchInput').value=''; WonderLandApp.renderMenu('all', '');">View All Dishes</button>
                 </div>
             `;
@@ -588,16 +599,16 @@
             html += `
                 <div class="menu-dish-card ${isSoldOut ? 'sold-out' : ''}" data-id="${item.id}">
                     <div class="dish-card-img-wrap">
-                        <img src="${item.image}" alt="${item.title}" loading="lazy">
-                        <span class="dish-card-category">${item.category.toUpperCase()}</span>
+                        <img src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy">
+                        <span class="dish-card-category">${esc(item.category.toUpperCase())}</span>
                         ${isSoldOut ? '<span class="dish-badge-soldout">SOLD OUT</span>' : ''}
                     </div>
                     <div class="dish-card-content">
                         <div class="dish-card-header">
-                            <h3>${item.title}</h3>
+                            <h3>${esc(item.title)}</h3>
                             <span class="dish-price">$${item.price.toFixed(2)}</span>
                         </div>
-                        <p class="dish-desc">${item.description}</p>
+                        <p class="dish-desc">${esc(item.description)}</p>
                         <div class="dish-card-footer">
                             <div class="dish-rating">
                                 <i class="fa-solid fa-star"></i>
@@ -671,7 +682,7 @@
 
         let itemsHtml = order.items.map(it => `
             <div class="tracker-item-row">
-                <span>${it.quantity}x ${it.title}</span>
+                <span>${it.quantity}x ${esc(it.title)}</span>
                 <strong>$${it.lineTotal.toFixed(2)}</strong>
             </div>
         `).join('');
@@ -682,10 +693,10 @@
             <div class="tracker-card">
                 <div class="tracker-header">
                     <div>
-                        <span class="tracker-order-id">#${order.id}</span>
+                        <span class="tracker-order-id">#${esc(order.id)}</span>
                         <div class="tracker-order-date">Placed: ${new Date(order.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', month: 'short', day: 'numeric'})}</div>
                     </div>
-                    <span class="status-pill status-${order.status.toLowerCase().replace(/\\s+/g, '-')}">
+                    <span class="status-pill status-${order.status.toLowerCase().replace(/\s+/g, '-')}">
                         ${isCancelled ? '<i class="fa-solid fa-ban"></i> Cancelled' : order.status}
                     </span>
                 </div>
@@ -695,11 +706,11 @@
                 <div class="tracker-info-grid">
                     <div>
                         <h4><i class="fa-solid fa-location-dot"></i> Delivery Address</h4>
-                        <p>${order.customerName}<br>${order.phone}<br>${order.address}</p>
+                        <p>${esc(order.customerName)}<br>${esc(order.phone)}<br>${esc(order.address)}</p>
                     </div>
                     <div>
                         <h4><i class="fa-solid fa-wallet"></i> Payment &amp; Total</h4>
-                        <p>Method: <strong>${order.paymentMethod}</strong><br>Status: <strong>${order.paymentMethod === 'Cash on Delivery' ? 'Pay upon receipt' : 'Paid Online'}</strong><br>Grand Total: <strong class="highlight-price">$${order.total.toFixed(2)}</strong></p>
+                        <p>Method: <strong>${esc(order.paymentMethod)}</strong><br>Status: <strong>${order.paymentMethod === 'Cash on Delivery' ? 'Pay upon receipt' : 'Paid Online'}</strong><br>Grand Total: <strong class="highlight-price">$${order.total.toFixed(2)}</strong></p>
                     </div>
                 </div>
 
@@ -748,12 +759,12 @@
             html += `
                 <div class="testimonial-card">
                     <div class="stars">${stars}</div>
-                    <p class="review-comment">"${r.comment}"</p>
+                    <p class="review-comment">"${esc(r.comment)}"</p>
                     <div class="reviewer-meta">
                         <div class="avatar"><i class="fa-solid fa-user"></i></div>
                         <div>
-                            <h4>${r.author}</h4>
-                            <span class="review-date">${r.date} • Verified Guest</span>
+                            <h4>${esc(r.author)}</h4>
+                            <span class="review-date">${esc(r.date)} • Verified Guest</span>
                         </div>
                     </div>
                 </div>
@@ -782,7 +793,7 @@
 
         toast.innerHTML = `
             <i class="fa-solid ${icon}"></i>
-            <span>${message}</span>
+            <span>${esc(message)}</span>
             <button type="button" class="toast-close" onclick="this.parentElement.remove()">&times;</button>
         `;
 
@@ -986,8 +997,11 @@
 
                 const res = WonderLandApp.bookTable(resData);
                 reservationForm.reset();
-                const modal = document.getElementById('reserveModal');
-                if (modal) modal.classList.remove('active');
+                const modal = document.getElementById('reservationModal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    modal.setAttribute('aria-hidden', 'true');
+                }
                 document.body.style.overflow = '';
                 
                 showToast(`Table reserved! Booking ID: #${res.id} for ${res.guests} guests on ${res.date}.`, 'success');
